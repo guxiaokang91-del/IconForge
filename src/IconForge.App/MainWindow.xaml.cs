@@ -534,6 +534,18 @@ public partial class MainWindow : Window
 
     private void ClearLog_Click(object sender, RoutedEventArgs e) => LogConsoleBox.Clear();
 
+    private void OpenWebsite_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://www.srzxkj.com") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"无法打开官网链接：{ex.Message}", isError: true);
+        }
+    }
+
     // ==================== HELPERS ====================
 
     private void SetStatus(string message, bool isError = false)

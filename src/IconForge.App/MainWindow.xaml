@@ -645,9 +645,32 @@
                             <TextBlock x:Name="StatusToastText" Text="就绪 · 拖入任意文件开始自定义图标"
                                        Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
                         </StackPanel>
-                        <TextBlock x:Name="DllPathFooterText"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center"
-                                   Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="🌐 www.srzxkj.com"
+                                    Click="OpenWebsite_Click"
+                                    Cursor="Hand"
+                                    Margin="0,0,14,0"
+                                    ToolTip="访问官方网站 https://www.srzxkj.com">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <TextBlock x:Name="LinkText"
+                                                   Text="{TemplateBinding Content}"
+                                                   Foreground="{StaticResource NeonCyanBrush}"
+                                                   FontSize="11"
+                                                   VerticalAlignment="Center"/>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="LinkText" Property="TextDecorations" Value="Underline"/>
+                                                <Setter TargetName="LinkText" Property="Foreground" Value="#7DF9FF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <TextBlock x:Name="DllPathFooterText"
+                                       VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"/>
+                        </StackPanel>
                     </Grid>
                 </Border>
             </Grid>
