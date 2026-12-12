@@ -1,0 +1,656 @@
+<Window x:Class="IconForge.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="IconForge // 任意文件图标锻造台"
+        Width="1120"
+        Height="740"
+        MinWidth="960"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        FontFamily="Segoe UI, Microsoft YaHei UI">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="54"
+                      CornerRadius="16"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"/>
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="RootShell"
+            Background="{StaticResource BgDeepBrush}"
+            BorderBrush="#3800F0FF"
+            BorderThickness="1"
+            CornerRadius="16"
+            ClipToBounds="True">
+        <Grid>
+            <!-- Ambient Cyber Background Layers -->
+            <Rectangle Fill="{StaticResource CyberGridBrush}" IsHitTestVisible="False"/>
+            <Ellipse Width="520" Height="520" HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-180,-180,0,0" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#2200F0FF" Offset="0"/>
+                        <GradientStop Color="#0000F0FF" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="560" Height="560" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,-200,-220" IsHitTestVisible="False">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#268B5CF6" Offset="0"/>
+                        <GradientStop Color="#008B5CF6" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="58"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="34"/>
+                </Grid.RowDefinitions>
+
+                <!-- TOP HUD TITLEBAR -->
+                <Border Grid.Row="0" Background="#990A1020" BorderBrush="#1E2E4D" BorderThickness="0,0,0,1" Padding="18,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Brand Identity -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="32" Height="32" CornerRadius="8" Background="#12213D"
+                                    BorderBrush="{StaticResource NeonCyanBrush}" BorderThickness="1.2"
+                                    Effect="{StaticResource CyanGlowEffect}" Margin="0,0,12,0">
+                                <TextBlock Text="◈" Foreground="{StaticResource NeonCyanBrush}"
+                                           FontSize="17" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="ICONFORGE" Foreground="{StaticResource TextPrimaryBrush}"
+                                               FontSize="15" FontWeight="Bold"/>
+                                    <Border Background="#1B2E4E" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="v1.1" Foreground="{StaticResource NeonCyanBrush}" FontSize="10" FontWeight="Bold"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="UNIVERSAL WINDOWS SHELL ICON ENGINE"
+                                           Foreground="{StaticResource TextMutedBrush}" FontSize="9.5"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Right HUD Status & Window Controls -->
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                                    WindowChrome.IsHitTestVisibleInChrome="True">
+                            <Button x:Name="EngineStatusPill"
+                                    Click="EngineStatusPill_Click"
+                                    Cursor="Hand"
+                                    Margin="0,0,14,0">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="PillBg" Background="#111D34" BorderBrush="#284066"
+                                                BorderThickness="1" CornerRadius="14" Padding="12,5">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse x:Name="EngineStatusDot" Width="8" Height="8"
+                                                         Fill="{StaticResource AmberWarnBrush}" Margin="0,0,8,0"/>
+                                                <TextBlock x:Name="EngineStatusLabel" Text="检测引擎状态..."
+                                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                                           FontSize="11.5" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="PillBg" Property="BorderBrush" Value="{StaticResource NeonCyanBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <Button Style="{StaticResource WindowControlButton}" Content="─" Click="MinimizeBtn_Click"/>
+                            <Button Style="{StaticResource WindowControlButton}" Content="□" Click="MaximizeBtn_Click" Margin="2,0"/>
+                            <Button Style="{StaticResource WindowControlButton}" Content="✕" Click="CloseBtn_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- MAIN BODY: SIDEBAR + CONTENT -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="206"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT NAVIGATION RAIL -->
+                    <Border Grid.Column="0" Background="#88091020" BorderBrush="#1A2945" BorderThickness="0,0,1,0" Padding="14,18">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <TextBlock Text="CONTROL MATRIX" Foreground="{StaticResource TextMutedBrush}"
+                                           FontSize="10" FontWeight="Bold" Margin="10,0,0,10"/>
+
+                                <RadioButton x:Name="NavForge" Style="{StaticResource CyberNavItem}"
+                                             IsChecked="True" Checked="NavChanged">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="⚡" Margin="0,0,10,0" FontSize="14"/>
+                                        <TextBlock Text="图标锻造台"/>
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <RadioButton x:Name="NavVault" Style="{StaticResource CyberNavItem}"
+                                             Checked="NavChanged">
+                                    <Grid Width="148">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                            <TextBlock Text="◈" Margin="0,0,10,0" FontSize="14"/>
+                                            <TextBlock Text="已定制资产"/>
+                                        </StackPanel>
+                                        <Border x:Name="VaultBadge" Background="#1D2F52" CornerRadius="8"
+                                                Padding="6,1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <TextBlock x:Name="VaultCountText" Text="0" Foreground="{StaticResource NeonCyanBrush}"
+                                                       FontSize="10.5" FontWeight="Bold"/>
+                                        </Border>
+                                    </Grid>
+                                </RadioButton>
+
+                                <RadioButton x:Name="NavEngine" Style="{StaticResource CyberNavItem}"
+                                             Checked="NavChanged">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="⚙" Margin="0,0,10,0" FontSize="14"/>
+                                        <TextBlock Text="引擎与集成"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+
+                            <!-- Bottom Telemetry Box -->
+                            <Border DockPanel.Dock="Bottom" VerticalAlignment="Bottom"
+                                    Background="#AA0D1629" BorderBrush="#1F3052" BorderThickness="1"
+                                    CornerRadius="12" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="SYSTEM TELEMETRY" Foreground="{StaticResource NeonCyanBrush}"
+                                               FontSize="9.5" FontWeight="Bold" Margin="0,0,0,8"/>
+                                    <TextBlock Text="• 任意文件: COM IconHandler" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2"/>
+                                    <TextBlock Text="• 快捷方式: 原生 IShellLink" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2"/>
+                                    <TextBlock Text="• 文件夹: 原生 desktop.ini" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2"/>
+                                    <TextBlock Text="• 持久层: NTFS ADS + TSV" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2"/>
+                                </StackPanel>
+                            </Border>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- RIGHT CONTENT VIEWPORT -->
+                    <Grid Grid.Column="1" Margin="22,18,22,16">
+
+                        <!-- ==================== PAGE 1: FORGE STUDIO ==================== -->
+                        <Grid x:Name="PageForge" Visibility="Visible">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.02*"/>
+                                <ColumnDefinition Width="18"/>
+                                <ColumnDefinition Width="1.15*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- LEFT COLUMN: TARGET FILE & PREVIEW -->
+                            <Grid Grid.Column="0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="14"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Target Drop Zone -->
+                                <Border x:Name="TargetDropZone"
+                                        Style="{StaticResource HudCardStyle}"
+                                        AllowDrop="True"
+                                        DragOver="TargetDropZone_DragOver"
+                                        DragLeave="TargetDropZone_DragLeave"
+                                        Drop="TargetDropZone_Drop">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="01 // 目标文件" Foreground="{StaticResource NeonCyanBrush}"
+                                                           FontSize="10.5" FontWeight="Bold"/>
+                                                <TextBlock Text="拖入任意文件或文件夹" Foreground="{StaticResource TextPrimaryBrush}"
+                                                           FontSize="16" FontWeight="Bold" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Button Content="选择文件" Style="{StaticResource CyberGhostButton}"
+                                                        Padding="11,6" Click="BrowseTargetFile_Click" Margin="0,0,8,0"/>
+                                                <Button Content="选择文件夹" Style="{StaticResource CyberGhostButton}"
+                                                        Padding="11,6" Click="BrowseTargetFolder_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Border Background="#080E1C" BorderBrush="#26406B" BorderThickness="1.2"
+                                                CornerRadius="12" Padding="16,20">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="⬡" Foreground="{StaticResource NeonCyanBrush}"
+                                                           FontSize="28" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                                                <TextBlock x:Name="TargetDropHint"
+                                                           Text="将任意文件（.txt / .pdf / .exe / .mp4 / 文件夹等）拖拽至此"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           FontSize="12" TextAlignment="Center" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Target Info & Before/After Preview Card -->
+                                <Border Grid.Row="2" Style="{StaticResource HudCardStyle}">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                                            <TextBlock Text="02 // 实时变换预览" Foreground="{StaticResource NeonVioletBrush}"
+                                                       FontSize="10.5" FontWeight="Bold"/>
+                                            <TextBlock x:Name="TargetFileNameText" Text="尚未选择目标文件"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       FontSize="15.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,4,0,2"/>
+                                            <TextBlock x:Name="TargetFilePathText" Text="等待拖入或浏览选择..."
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+
+                                        <!-- Before -> After Comparison -->
+                                        <Grid DockPanel.Dock="Top" Margin="0,6,0,14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="48"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Current Icon -->
+                                            <Border Grid.Column="0" Background="#080F1E" BorderBrush="#1F3050"
+                                                    BorderThickness="1" CornerRadius="12" Padding="12,16">
+                                                <StackPanel HorizontalAlignment="Center">
+                                                    <Image x:Name="CurrentIconImage" Width="64" Height="64"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    <TextBlock Text="当前图标" Foreground="{StaticResource TextMutedBrush}"
+                                                               FontSize="11" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Glowing Arrow -->
+                                            <TextBlock Grid.Column="1" Text="➜" Foreground="{StaticResource NeonCyanBrush}"
+                                                       FontSize="24" FontWeight="Bold"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Effect="{StaticResource CyanGlowEffect}"/>
+
+                                            <!-- New Custom Icon -->
+                                            <Border Grid.Column="2" Background="#0A1428" BorderBrush="#5500F0FF"
+                                                    BorderThickness="1.2" CornerRadius="12" Padding="12,16">
+                                                <StackPanel HorizontalAlignment="Center">
+                                                    <Image x:Name="NewIconPreviewImage" Width="64" Height="64"
+                                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                    <TextBlock x:Name="SelectedIconNameText" Text="待选新图标"
+                                                               Foreground="{StaticResource NeonCyanBrush}"
+                                                               FontSize="11" FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                               Margin="0,10,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Metadata Tags & Extension Alias Panel -->
+                                        <StackPanel DockPanel.Dock="Bottom" VerticalAlignment="Bottom">
+                                            <WrapPanel Margin="0,0,0,12">
+                                                <Border Background="#13213D" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
+                                                    <TextBlock x:Name="TargetTypeBadge" Text="TYPE: --"
+                                                               Foreground="{StaticResource NeonCyanBrush}" FontSize="11" FontWeight="SemiBold"/>
+                                                </Border>
+                                                <Border Background="#13213D" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
+                                                    <TextBlock x:Name="TargetSizeBadge" Text="SIZE: --"
+                                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11"/>
+                                                </Border>
+                                                <Border x:Name="TargetOrigExtBadge" Background="#241742" BorderBrush="#558B5CF6"
+                                                        BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,0,4" Visibility="Collapsed">
+                                                    <TextBlock x:Name="TargetOrigExtText" Text="原后缀: .rdp"
+                                                               Foreground="#C4B5FD" FontSize="11" FontWeight="SemiBold"/>
+                                                </Border>
+                                            </WrapPanel>
+
+                                            <!-- Extension Camouflage Strip -->
+                                            <Border Background="#080F1E" BorderBrush="#263B63" BorderThickness="1"
+                                                    CornerRadius="10" Padding="11,9">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,8">
+                                                        <TextBlock Text="另类后缀伪装 · EXTENSION ALIAS"
+                                                                   Foreground="{StaticResource NeonVioletBrush}"
+                                                                   FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="双击仍按原后缀打开"
+                                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                                   FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="8"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="6"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBox x:Name="AliasExtInput" Grid.Column="0"
+                                                                 Style="{StaticResource CyberTextBox}"
+                                                                 Text=".aat" Padding="10,6" FontSize="12.5"
+                                                                 ToolTip="输入自定义另类后缀名，例如 .aat / .xyz / .datx"/>
+
+                                                        <Button x:Name="ApplyAliasExtButton" Grid.Column="2"
+                                                                Content="🔀 改后缀"
+                                                                Style="{StaticResource CyberGhostButton}"
+                                                                Padding="12,6" Click="ApplyAliasExt_Click"/>
+
+                                                        <Button x:Name="RestoreAliasExtButton" Grid.Column="4"
+                                                                Content="还原后缀"
+                                                                Style="{StaticResource CyberDangerButton}"
+                                                                Padding="10,6" IsEnabled="False"
+                                                                Click="RestoreAliasExt_Click"/>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- RIGHT COLUMN: ICON PICKER + PRESETS + APPLY -->
+                            <Border Grid.Column="2" Style="{StaticResource HudCardStyle}">
+                                <DockPanel>
+                                    <!-- Top: Custom Image Import -->
+                                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                                        <Grid Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="03 // 图标锻造源" Foreground="{StaticResource NeonCyanBrush}"
+                                                           FontSize="10.5" FontWeight="Bold"/>
+                                                <TextBlock Text="自定义图片或内置赛博预设" Foreground="{StaticResource TextPrimaryBrush}"
+                                                           FontSize="16" FontWeight="Bold" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Button Content="导入图片 / ICO" Style="{StaticResource CyberGhostButton}"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                    Click="BrowseCustomIcon_Click"/>
+                                        </Grid>
+
+                                        <Border x:Name="IconDropZone"
+                                                Background="#080E1C" BorderBrush="#2A3E66" BorderThickness="1.2"
+                                                CornerRadius="11" Padding="14,12"
+                                                AllowDrop="True"
+                                                DragOver="IconDropZone_DragOver"
+                                                DragLeave="IconDropZone_DragLeave"
+                                                Drop="IconDropZone_Drop">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Left" Text="✦" Foreground="{StaticResource NeonVioletBrush}"
+                                                           FontSize="18" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <TextBlock x:Name="CustomIconSourceText"
+                                                           Text="拖入 .ico / .png / .jpg / .webp / .bmp 自动无损生成多尺寸高清图标"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- Bottom Action Bar -->
+                                    <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="12"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Button x:Name="ApplyIconButton"
+                                                Grid.Column="0"
+                                                Content="⚡ 应用自定义图标"
+                                                Style="{StaticResource CyberPrimaryButton}"
+                                                Click="ApplyIconButton_Click"/>
+
+                                        <Button x:Name="RestoreIconButton"
+                                                Grid.Column="2"
+                                                Content="恢复默认"
+                                                Style="{StaticResource CyberDangerButton}"
+                                                Click="RestoreIconButton_Click"/>
+                                    </Grid>
+
+                                    <!-- Middle: Built-in Sci-Fi Preset Gallery -->
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Top" Text="BUILT-IN SCI-FI PRESETS (点击即用)"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   FontSize="10.5" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <ItemsControl x:Name="PresetIconsList">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Columns="4"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Margin="5" Cursor="Hand" Click="PresetIcon_Click" Tag="{Binding}">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="TileBg" Background="#0A1224"
+                                                                            BorderBrush="#1E3052" BorderThickness="1"
+                                                                            CornerRadius="12" Padding="8,12">
+                                                                        <StackPanel HorizontalAlignment="Center">
+                                                                            <Image Source="{Binding Preview}" Width="54" Height="54"
+                                                                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                                            <TextBlock Text="{Binding Name}"
+                                                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                                                       FontSize="12" FontWeight="SemiBold"
+                                                                                       HorizontalAlignment="Center" Margin="0,8,0,2"/>
+                                                                            <TextBlock Text="{Binding Tag}"
+                                                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                                                       FontSize="9.5" HorizontalAlignment="Center"/>
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="TileBg" Property="Background" Value="#142240"/>
+                                                                            <Setter TargetName="TileBg" Property="BorderBrush" Value="{StaticResource NeonCyanBrush}"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </DockPanel>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- ==================== PAGE 2: CUSTOM VAULT ==================== -->
+                        <Border x:Name="PageVault" Style="{StaticResource HudCardStyle}" Visibility="Collapsed">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="CUSTOM ICON VAULT" Foreground="{StaticResource NeonCyanBrush}"
+                                                   FontSize="10.5" FontWeight="Bold"/>
+                                        <TextBlock Text="已定制图标的文件与文件夹" Foreground="{StaticResource TextPrimaryBrush}"
+                                                   FontSize="17" FontWeight="Bold" Margin="0,2,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBox x:Name="VaultSearchBox" Width="210" Style="{StaticResource CyberTextBox}"
+                                                 TextChanged="VaultSearchBox_TextChanged" Margin="0,0,10,0"
+                                                 ToolTip="输入文件名或路径筛选"/>
+                                        <Button Content="刷新" Style="{StaticResource CyberGhostButton}" Click="RefreshVault_Click" Margin="0,0,8,0"/>
+                                        <Button Content="清理失效路径" Style="{StaticResource CyberDangerButton}" Click="PurgeMissing_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid>
+                                    <TextBlock x:Name="VaultEmptyHint"
+                                               Text="暂无自定义图标记录。前往「图标锻造台」拖入任意文件即可开始定制。"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               FontSize="13.5" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Visibility="Collapsed"/>
+
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl x:Name="VaultListControl">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="#0A1224" BorderBrush="#1E3052" BorderThickness="1"
+                                                            CornerRadius="11" Padding="12,10" Margin="0,0,0,8">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="52"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <Border Grid.Column="0" Width="42" Height="42" CornerRadius="9"
+                                                                    Background="#111D36" BorderBrush="#28406B" BorderThickness="1">
+                                                                <Image Source="{Binding Preview}" Width="30" Height="30"
+                                                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                            </Border>
+
+                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding FileName}"
+                                                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                                                               FontSize="13.5" FontWeight="SemiBold"/>
+                                                                    <Border Background="#16284A" CornerRadius="5" Padding="6,1" Margin="8,0,0,0">
+                                                                        <TextBlock Text="{Binding TargetKind}"
+                                                                                   Foreground="{StaticResource NeonCyanBrush}"
+                                                                                   FontSize="10" FontWeight="Bold"/>
+                                                                    </Border>
+                                                                </StackPanel>
+                                                                <TextBlock Text="{Binding TargetPath}"
+                                                                           Foreground="{StaticResource TextMutedBrush}"
+                                                                           FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                                            </StackPanel>
+
+                                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Button Content="定位" Style="{StaticResource CyberGhostButton}"
+                                                                        Padding="10,6" Margin="0,0,6,0"
+                                                                        Click="VaultLocate_Click" Tag="{Binding TargetPath}"/>
+                                                                <Button Content="编辑" Style="{StaticResource CyberGhostButton}"
+                                                                        Padding="10,6" Margin="0,0,6,0"
+                                                                        Click="VaultEdit_Click" Tag="{Binding TargetPath}"/>
+                                                                <Button Content="恢复默认" Style="{StaticResource CyberDangerButton}"
+                                                                        Padding="10,6"
+                                                                        Click="VaultRestore_Click" Tag="{Binding TargetPath}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- ==================== PAGE 3: SHELL ENGINE ==================== -->
+                        <Grid x:Name="PageEngine" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="14"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- COM Shell Extension Control -->
+                                <Border Grid.Column="0" Style="{StaticResource HudCardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="SHELL COM EXTENSION" Foreground="{StaticResource NeonCyanBrush}"
+                                                   FontSize="10.5" FontWeight="Bold"/>
+                                        <TextBlock Text="任意文件图标引擎" Foreground="{StaticResource TextPrimaryBrush}"
+                                                   FontSize="16" FontWeight="Bold" Margin="0,2,0,8"/>
+                                        <TextBlock x:Name="EngineDetailText"
+                                                   Text="注册到 HKCU\Software\Classes\*\ShellEx\IconHandler，无需管理员权限即可对当前用户的任意文件生效。"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="⚡ 激活引擎" Style="{StaticResource CyberPrimaryButton}"
+                                                    Padding="16,9" Click="RegisterEngine_Click" Margin="0,0,10,0"/>
+                                            <Button Content="安全卸载引擎" Style="{StaticResource CyberDangerButton}"
+                                                    Click="UnregisterEngine_Click"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Context Menu & Cache Tools -->
+                                <Border Grid.Column="2" Style="{StaticResource HudCardStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="EXPLORER INTEGRATION" Foreground="{StaticResource NeonVioletBrush}"
+                                                   FontSize="10.5" FontWeight="Bold"/>
+                                        <TextBlock Text="右键菜单与图标缓存" Foreground="{StaticResource TextPrimaryBrush}"
+                                                   FontSize="16" FontWeight="Bold" Margin="0,2,0,8"/>
+                                        <TextBlock Text="右键任意文件/文件夹直接唤起 IconForge 面板；若个别系统图标缓存延迟，可一键刷新或重启资源管理器。"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14"/>
+                                        <WrapPanel>
+                                            <Button x:Name="ToggleContextMenuBtn" Content="安装右键菜单"
+                                                    Style="{StaticResource CyberGhostButton}"
+                                                    Click="ToggleContextMenu_Click" Margin="0,0,8,8"/>
+                                            <Button Content="刷新图标缓存" Style="{StaticResource CyberGhostButton}"
+                                                    Click="RefreshShellCache_Click" Margin="0,0,8,8"/>
+                                            <Button Content="重启资源管理器" Style="{StaticResource CyberDangerButton}"
+                                                    Click="RestartExplorer_Click" Margin="0,0,0,8"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- HUD Diagnostic Console -->
+                            <Border Grid.Row="2" Style="{StaticResource HudCardStyle}">
+                                <DockPanel>
+                                    <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
+                                        <TextBlock Text="KERNEL DIAGNOSTIC LOG // 实时状态终端"
+                                                   Foreground="{StaticResource NeonCyanBrush}"
+                                                   FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <Button Content="清空日志" Style="{StaticResource CyberGhostButton}"
+                                                Padding="10,4" FontSize="11" HorizontalAlignment="Right"
+                                                Click="ClearLog_Click"/>
+                                    </Grid>
+
+                                    <Border Background="#050912" BorderBrush="#1A2945" BorderThickness="1" CornerRadius="10" Padding="12">
+                                        <TextBox x:Name="LogConsoleBox"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 IsReadOnly="True"
+                                                 TextWrapping="Wrap"
+                                                 VerticalScrollBarVisibility="Auto"
+                                                 FontFamily="Cascadia Code, Consolas, Courier New"
+                                                 FontSize="12"
+                                                 Foreground="#7DD3FC"/>
+                                    </Border>
+                                </DockPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- BOTTOM HUD STATUS BAR -->
+                <Border Grid.Row="2" Background="#AA080E1C" BorderBrush="#1A2945" BorderThickness="0,1,0,0" Padding="18,0">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="StatusToastDot" Width="7" Height="7" Fill="{StaticResource NeonCyanBrush}" Margin="0,0,9,0"/>
+                            <TextBlock x:Name="StatusToastText" Text="就绪 · 拖入任意文件开始自定义图标"
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                        </StackPanel>
+                        <TextBlock x:Name="DllPathFooterText"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

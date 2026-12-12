@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>IconForge</AssemblyName>
+    <RootNamespace>IconForge.App</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IconForge.ShellExt\IconForge.ShellExt.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="CopyShellExtOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_ShellExtFiles Include="..\IconForge.ShellExt\bin\$(Configuration)\net10.0-windows\IconForge.ShellExt.*" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)ShellExt" />
+    <Copy SourceFiles="@(_ShellExtFiles)" DestinationFolder="$(OutDir)ShellExt" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

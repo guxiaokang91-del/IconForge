@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+.vs/
+.vscode/
+.appdata/
+.nuget/
+*.user
+*.suo
+*.pdb
+Thumbs.db
+desktop.ini
