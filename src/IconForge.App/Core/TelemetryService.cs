@@ -23,7 +23,7 @@ public static class TelemetryService
     /// 部署好 telemetry-worker 后，把你的 Cloudflare Worker 域名填在这里并重新编译即可全员生效。
     /// 例如: "https://iconforge-telemetry.your-subdomain.workers.dev"
     /// </summary>
-    public const string DefaultEndpoint = "";
+    public const string DefaultEndpoint = "https://iconforge-telemetry.582325395.workers.dev";
 
     private static readonly HttpClient Http = new()
     {

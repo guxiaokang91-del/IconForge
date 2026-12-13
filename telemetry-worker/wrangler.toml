@@ -7,7 +7,7 @@ compatibility_date = "2026-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "iconforge-stats"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "2f16114d-1ccd-4104-b15b-70ffc1f7a124"
 
 [vars]
 LATEST_VERSION = "1.2.0"
