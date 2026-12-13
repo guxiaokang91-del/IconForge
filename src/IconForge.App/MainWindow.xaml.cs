@@ -49,6 +49,9 @@ public partial class MainWindow : Window
             AppendLog("IconForge HUD 初始化完成。");
             AppendLog($"数据目录: {IconForgePaths.DataDir}");
 
+            LoadTelemetrySettingsToUi();
+            _ = RunStartupTelemetryAsync();
+
             if (!string.IsNullOrWhiteSpace(initialTargetPath) &&
                 (File.Exists(initialTargetPath) || Directory.Exists(initialTargetPath)))
             {
@@ -533,6 +536,61 @@ public partial class MainWindow : Window
     }
 
     private void ClearLog_Click(object sender, RoutedEventArgs e) => LogConsoleBox.Clear();
+
+    private void LoadTelemetrySettingsToUi()
+    {
+        TelemetryConfig cfg = TelemetryService.LoadConfig();
+        TelemetryEnabledCheck.IsChecked = cfg.Enabled;
+        TelemetryEndpointBox.Text = cfg.Endpoint;
+    }
+
+    private async System.Threading.Tasks.Task RunStartupTelemetryAsync()
+    {
+        var (_, msg) = await TelemetryService.SendPingAsync();
+        Dispatcher.Invoke(() => AppendLog($"[Telemetry] {msg}"));
+    }
+
+    private void TelemetryEnabledCheck_Click(object sender, RoutedEventArgs e)
+    {
+        TelemetryConfig cfg = TelemetryService.LoadConfig();
+        cfg.Enabled = TelemetryEnabledCheck.IsChecked == true;
+        TelemetryService.SaveConfig(cfg);
+        string msg = cfg.Enabled ? "已开启匿名启动统计。" : "已关闭匿名启动统计。";
+        AppendLog($"[Telemetry] {msg}");
+        SetStatus(msg);
+    }
+
+    private async void SaveAndTestTelemetry_Click(object sender, RoutedEventArgs e)
+    {
+        TelemetryConfig cfg = TelemetryService.LoadConfig();
+        cfg.Enabled = TelemetryEnabledCheck.IsChecked == true;
+        cfg.Endpoint = TelemetryEndpointBox.Text?.Trim() ?? string.Empty;
+        TelemetryService.SaveConfig(cfg);
+
+        SetStatus("正在测试上报到 Cloudflare Worker...");
+        var (ok, msg) = await TelemetryService.SendPingAsync(forceEvenIfDisabled: true);
+        AppendLog($"[Telemetry] {msg}");
+        SetStatus(msg, isError: !ok);
+    }
+
+    private void OpenTelemetryDashboard_Click(object sender, RoutedEventArgs e)
+    {
+        string endpoint = TelemetryService.NormalizeEndpoint(TelemetryEndpointBox.Text);
+        if (string.IsNullOrWhiteSpace(endpoint))
+        {
+            SetStatus("请先填入已部署的 Cloudflare Worker 地址。", isError: true);
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(endpoint) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"无法打开统计看板：{ex.Message}", isError: true);
+        }
+    }
 
     private void OpenWebsite_Click(object sender, RoutedEventArgs e)
     {

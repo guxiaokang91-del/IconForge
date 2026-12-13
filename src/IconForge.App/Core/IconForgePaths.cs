@@ -46,6 +46,7 @@ public static class IconForgePaths
     public static string HookedProgIdsFile => Path.Combine(DataDir, "hooked_progids.txt");
     public static string ExtAliasesFile => Path.Combine(DataDir, "ext_aliases.tsv");
     public static string RegisteredAliasExtsFile => Path.Combine(DataDir, "registered_alias_exts.txt");
+    public static string TelemetryConfigFile => Path.Combine(DataDir, "telemetry.json");
     public const string AdsExtStreamName = ":IconForgeExt";
 
     public static string ExecutablePath => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "IconForge.exe");

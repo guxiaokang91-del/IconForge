@@ -1,0 +1,14 @@
+name = "iconforge-telemetry"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# 部署前请先运行: npx wrangler d1 create iconforge-stats
+# 然后把返回的 database_id 填到下方:
+[[d1_databases]]
+binding = "DB"
+database_name = "iconforge-stats"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+LATEST_VERSION = "1.2.0"
+# 可选：如果需要给统计看板加访问密码，请用 `npx wrangler secret put ADMIN_TOKEN` 设置

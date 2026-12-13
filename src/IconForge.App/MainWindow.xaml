@@ -77,7 +77,7 @@
                                     <TextBlock Text="ICONFORGE" Foreground="{StaticResource TextPrimaryBrush}"
                                                FontSize="15" FontWeight="Bold"/>
                                     <Border Background="#1B2E4E" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="v1.1" Foreground="{StaticResource NeonCyanBrush}" FontSize="10" FontWeight="Bold"/>
+                                        <TextBlock Text="v1.2" Foreground="{StaticResource NeonCyanBrush}" FontSize="10" FontWeight="Bold"/>
                                     </Border>
                                 </StackPanel>
                                 <TextBlock Text="UNIVERSAL WINDOWS SHELL ICON ENGINE"
@@ -554,7 +554,9 @@
                         <Grid x:Name="PageEngine" Visibility="Collapsed">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="14"/>
+                                <RowDefinition Height="12"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="12"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
@@ -608,8 +610,56 @@
                                 </Border>
                             </Grid>
 
+                            <!-- Cloudflare Workers Telemetry Card -->
+                            <Border Grid.Row="2" Style="{StaticResource HudCardStyle}" Padding="16,13">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="CLOUDFLARE TELEMETRY // 匿名统计"
+                                                       Foreground="{StaticResource NeonCyanBrush}"
+                                                       FontSize="10.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                            <CheckBox x:Name="TelemetryEnabledCheck"
+                                                      Content="允许匿名启动统计（仅随机设备ID与版本号，零文件隐私）"
+                                                      Foreground="{StaticResource TextSecondaryBrush}"
+                                                      FontSize="11.5"
+                                                      VerticalAlignment="Center"
+                                                      Click="TelemetryEnabledCheck_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="10"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBox x:Name="TelemetryEndpointBox" Grid.Column="0"
+                                                 Style="{StaticResource CyberTextBox}"
+                                                 Padding="10,7" FontSize="12"
+                                                 ToolTip="填写你部署的 Cloudflare Worker 地址，例如 https://iconforge-telemetry.xxx.workers.dev"/>
+
+                                        <Button Grid.Column="2" Content="保存并测试上报"
+                                                Style="{StaticResource CyberGhostButton}"
+                                                Padding="13,7" Click="SaveAndTestTelemetry_Click"/>
+
+                                        <Button Grid.Column="4" Content="打开统计看板"
+                                                Style="{StaticResource CyberGhostButton}"
+                                                Padding="13,7" Click="OpenTelemetryDashboard_Click"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
                             <!-- HUD Diagnostic Console -->
-                            <Border Grid.Row="2" Style="{StaticResource HudCardStyle}">
+                            <Border Grid.Row="4" Style="{StaticResource HudCardStyle}">
                                 <DockPanel>
                                     <Grid DockPanel.Dock="Top" Margin="0,0,0,10">
                                         <TextBlock Text="KERNEL DIAGNOSTIC LOG // 实时状态终端"
